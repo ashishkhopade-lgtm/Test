@@ -1,0 +1,42 @@
+name: Backend Dropdown Test
+
+on:
+  workflow_dispatch:
+    inputs:
+      # Dropdown for backend selection
+      backend_env:
+        description: "Select backend environment"
+        required: true
+        default: dev
+        type: choice
+        options:
+          - dev
+          - stage
+
+jobs:
+  test-backend-selection:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Show selected input
+        run: |
+          echo "User selected backend_env: ${{ inputs.backend_env }}"
+
+      - name: Apply backend selection logic
+        run: |
+          # QA backend selection logic
+          if [ "${{ inputs.backend_env }}" = "dev" ]; then
+            echo "EVERBETTER_API_URL=https://api.stage.everbetter.com/api-mobile" >> $GITHUB_ENV
+            echo "Logic applied: dev → STAGE backend"
+          elif [ "${{ inputs.backend_env }}" = "stage" ]; then
+            echo "EVERBETTER_API_URL=https://api.dev.everbetter.com/api-mobile" >> $GITHUB_ENV
+            echo "Logic applied: stage → DEV backend"
+          else
+            echo "Invalid backend_env"
+            exit 1
+          fi
+
+      - name: Verify final API URL
+        run: |
+          echo "Final EVERBETTER_API_URL = $EVERBETTER_API_URL"
+
